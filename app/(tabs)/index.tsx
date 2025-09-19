@@ -1,6 +1,8 @@
+import React from "react";
 import { Image } from "expo-image";
 import { Platform, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system/legacy";
 
 import { HelloWave } from "@/components/hello-wave";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
@@ -9,37 +11,83 @@ import { ThemedView } from "@/components/themed-view";
 import { Link } from "expo-router";
 
 export default function HomeScreen() {
-  const handleShare = async () => {
+  const [selectedPDF, setSelectedPDF] = React.useState<string | null>(null);
+
+  // Sample PDFs for demo purposes
+  const samplePDFs = [
+    "Research_Paper_2024.pdf",
+    "Business_Report.pdf",
+    "User_Manual.pdf",
+    "Financial_Statement.pdf",
+  ];
+
+  const handleSelectSamplePDF = (pdfName: string) => {
+    setSelectedPDF(pdfName);
+    Alert.alert(
+      "PDF Selected!",
+      `${pdfName} is ready for chatting or sharing to AI assistants.`,
+    );
+  };
+
+  const handleChatInApp = () => {
+    if (!selectedPDF) {
+      Alert.alert("No PDF", "Please select a PDF first");
+      return;
+    }
+    Alert.alert(
+      "Chat In-App",
+      `Starting chat with ${selectedPDF}...\n\nThis would open your in-app chat interface with the PDF content.`,
+    );
+  };
+
+  const handleShareToAI = async () => {
+    if (!selectedPDF) {
+      Alert.alert("No PDF", "Please select a PDF first");
+      return;
+    }
+
     try {
       const isAvailable = await Sharing.isAvailableAsync();
       if (!isAvailable) {
-        alert("Sharing is not available on this device");
+        Alert.alert(
+          "Sharing Unavailable",
+          "Sharing is not available on this device",
+        );
         return;
       }
 
-      // Example: This is where you would share a downloaded file
-      // const downloadedFileUri = 'file:///path/to/downloaded/file.pdf';
-
       if (Platform.OS === "web") {
-        // Web sharing limitations: cannot share local files
-        alert(
-          "Demo: On web, you can share URLs but not local files. You'd need to share a cloud URL instead.",
+        Alert.alert(
+          "Web Limitation",
+          "Web browsers can't share local files. You'd need to upload the PDF to share a URL instead.",
         );
       } else {
-        // For iOS/Android: Share downloaded files
-        // This is a demo - replace with your actual downloaded file path
-        alert(
-          "Demo: expo-sharing is ready! When you download files, pass their URI to Sharing.shareAsync(fileUri)",
-        );
+        // Create a temporary PDF file with sample content
+        const fileName = selectedPDF;
+        const fileUri = FileSystem.documentDirectory + fileName;
 
-        // Example of how you'll use it with downloaded files:
-        // await Sharing.shareAsync(downloadedFileUri, {
-        //   dialogTitle: "Share downloaded file",
-        //   mimeType: "application/pdf", // Set appropriate MIME type
-        // });
+        // Sample PDF content as base64 (in a real app, this would be your actual PDF data)
+        const samplePDFBase64 =
+          "JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFszIDAgUl0KL0NvdW50IDEKPJ4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAyIDAgUgovTWVkaWFCb3ggWzAgMCA2MTIgNzkyXQovQ29udGVudHMgNCAwIFIKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0xlbmd0aCA0NAo+PgpzdHJlYW0KQlQKL0YxIDEyIFRmCjEwMCA3MDAgVGQKKFNhbXBsZSBQREY6ICVzKSBUagpFVApzdHJlYW0KZW5kb2JqCnhyZWYKMCA1CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDIwNyAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDUKL1Jvb3QgMSAwIFIKPj4Kc3RhcnR4cmVmCjI5NQolJUVPRg==";
+
+        try {
+          // Write the PDF content using legacy API
+          await FileSystem.writeAsStringAsync(fileUri, samplePDFBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+
+          // Share the PDF file
+          await Sharing.shareAsync(fileUri, {
+            dialogTitle: "Choose AI Assistant",
+            mimeType: "application/pdf",
+          });
+        } catch (fileError) {
+          console.error("Error creating/sharing PDF:", fileError);
+          Alert.alert("Error", "Failed to create or share PDF file");
+        }
       }
     } catch (error) {
-      alert("Error sharing: " + error);
+      Alert.alert("Error", "Failed to share PDF: " + error);
     }
   };
   return (
@@ -53,82 +101,52 @@ export default function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
+        <ThemedText type="title">Chat with PDF</ThemedText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit{" "}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText>{" "}
-          to see changes. Press{" "}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: "cmd + d",
-              android: "cmd + m",
-              web: "F12",
-            })}
-          </ThemedText>{" "}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction
-              title="Action"
-              icon="cube"
-              onPress={() => alert("Action pressed")}
-            />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={handleShare}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert("Delete pressed")}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">
-            npm run reset-project
-          </ThemedText>{" "}
-          to get a fresh <ThemedText type="defaultSemiBold">app</ThemedText>{" "}
-          directory. This will move the current{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{" "}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 4: Test Sharing</ThemedText>
-        <TouchableOpacity style={styles.shareButton} onPress={handleShare}>
-          <ThemedText style={styles.shareButtonText}>
-            📤 Test Share Functionality
+        <ThemedText type="subtitle">Select Your PDF</ThemedText>
+        <ThemedView style={styles.pdfGrid}>
+          {samplePDFs.map((pdf, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[
+                styles.pdfItem,
+                selectedPDF === pdf && styles.pdfItemSelected,
+              ]}
+              onPress={() => handleSelectSamplePDF(pdf)}
+            >
+              <ThemedText
+                style={[
+                  styles.pdfText,
+                  selectedPDF === pdf && styles.pdfTextSelected,
+                ]}
+              >
+                📄 {pdf}
+              </ThemedText>
+            </TouchableOpacity>
+          ))}
+        </ThemedView>
+        {selectedPDF && (
+          <ThemedText style={styles.selectedFile}>
+            ✅ Selected: {selectedPDF}
           </ThemedText>
-        </TouchableOpacity>
-        <ThemedText>
-          Tap the button above to test the expo-sharing functionality on your
-          device.
-        </ThemedText>
+        )}
+      </ThemedView>
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">Choose AI Option</ThemedText>
+        <ThemedView style={styles.optionsContainer}>
+          <TouchableOpacity style={styles.chatButton} onPress={handleChatInApp}>
+            <ThemedText style={styles.buttonText}>💬 Chat In-App</ThemedText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.shareButton}
+            onPress={handleShareToAI}
+          >
+            <ThemedText style={styles.buttonText}>
+              🤖 Share to AI Assistant
+            </ThemedText>
+          </TouchableOpacity>
+        </ThemedView>
       </ThemedView>
     </ParallaxScrollView>
   );
@@ -136,10 +154,11 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   titleContainer: {
-    flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 4,
+    marginBottom: 16,
   },
+
   stepContainer: {
     gap: 8,
     marginBottom: 8,
@@ -151,16 +170,57 @@ const styles = StyleSheet.create({
     left: 0,
     position: "absolute",
   },
-  shareButton: {
+  pdfGrid: {
+    gap: 8,
+    marginVertical: 8,
+  },
+  pdfItem: {
+    backgroundColor: "#F2F2F7",
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: "transparent",
+  },
+  pdfItemSelected: {
+    backgroundColor: "#E3F2FD",
+    borderColor: "#007AFF",
+  },
+  pdfText: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  pdfTextSelected: {
+    color: "#007AFF",
+    fontWeight: "600",
+  },
+  optionsContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginVertical: 8,
+  },
+  chatButton: {
     backgroundColor: "#007AFF",
     padding: 16,
     borderRadius: 8,
     alignItems: "center",
-    marginVertical: 8,
+    flex: 1,
   },
-  shareButtonText: {
+  shareButton: {
+    backgroundColor: "#FF9500",
+    padding: 16,
+    borderRadius: 8,
+    alignItems: "center",
+    flex: 1,
+  },
+  buttonText: {
     color: "white",
     fontSize: 16,
     fontWeight: "600",
+  },
+  selectedFile: {
+    fontSize: 14,
+    fontStyle: "italic",
+    opacity: 0.8,
+    textAlign: "center",
   },
 });

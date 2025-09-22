@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Platform,
   StyleSheet,
@@ -6,7 +6,9 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -19,18 +21,39 @@ interface Message {
 }
 
 export default function ChatScreen() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      text: "Hi! I'm ready to help you chat with your PDF documents. Upload a PDF from the main tab and I'll answer any questions about its content.",
-      isUser: false,
-      timestamp: new Date(),
-    },
-  ]);
+  const { selectedPDF } = useLocalSearchParams();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (selectedPDF) {
+      // Simulate loading the PDF
+      setIsLoading(true);
+      setTimeout(() => {
+        const welcomeMessage: Message = {
+          id: "1",
+          text: `I've loaded "${selectedPDF}" and analyzed its content. I can help you understand your medical document. What would you like to know?`,
+          isUser: false,
+          timestamp: new Date(),
+        };
+        setMessages([welcomeMessage]);
+        setIsLoading(false);
+      }, 2000);
+    } else {
+      // Default message when no PDF is loaded
+      const defaultMessage: Message = {
+        id: "1",
+        text: "Hi! I'm ready to help you chat with your medical documents. Select a PDF from the home tab and I'll analyze its content for you.",
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages([defaultMessage]);
+    }
+  }, [selectedPDF]);
 
   const handleSendMessage = () => {
-    if (inputText.trim() === "") return;
+    if (inputText.trim() === "" || isLoading) return;
 
     // Add user message
     const userMessage: Message = {
@@ -41,8 +64,10 @@ export default function ChatScreen() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    setInputText("");
 
     // Simulate AI response
+    setIsLoading(true);
     setTimeout(() => {
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
@@ -51,20 +76,27 @@ export default function ChatScreen() {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, aiResponse]);
-    }, 1000);
-
-    setInputText("");
+      setIsLoading(false);
+    }, 1500);
   };
 
   const getAIResponse = (userInput: string): string => {
-    const responses = [
-      "I'd be happy to help analyze that PDF document. Could you please select a PDF from the main tab first?",
-      "That's an interesting question about the document. Once you upload a PDF, I can provide detailed insights about its content.",
-      "I can help you understand key points, summarize sections, or answer specific questions about your PDF content.",
-      "For the best experience, please upload your PDF document from the home tab, then I can give you accurate answers based on the actual content.",
-      "I'm designed to work with your PDF documents. Upload one and ask me anything - from summaries to specific details!",
+    const medicalResponses = [
+      "Based on your medical document, I can see several key findings. Let me break down the important information for you.",
+      "This appears to show normal ranges for most parameters. I'd be happy to explain what specific values mean for your health.",
+      "I notice some values that might need attention. Would you like me to explain what these results typically indicate?",
+      "Your medical document contains important information about your health status. I can help interpret these findings in simple terms.",
+      "From what I can see in this report, there are several areas we should discuss. What specific aspect would you like me to explain?",
+      "These test results show your current health markers. I can help you understand what each section means and any follow-up that might be needed.",
     ];
-    return responses[Math.floor(Math.random() * responses.length)];
+
+    if (!selectedPDF) {
+      return "Please select a medical document from the home tab first, and I'll help you understand its contents.";
+    }
+
+    return medicalResponses[
+      Math.floor(Math.random() * medicalResponses.length)
+    ];
   };
 
   return (
@@ -73,9 +105,16 @@ export default function ChatScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ThemedView style={styles.header}>
-        <ThemedText type="subtitle" style={styles.headerTitle}>
-          NativeChat
-        </ThemedText>
+        <IconSymbol name="doc.text.fill" size={24} color="#007AFF" />
+        <ThemedView style={styles.headerInfo}>
+          <ThemedText type="subtitle" style={styles.headerTitle}>
+            Medical Assistant
+          </ThemedText>
+          {selectedPDF && (
+            <ThemedText style={styles.headerSubtitle}>{selectedPDF}</ThemedText>
+          )}
+        </ThemedView>
+        {isLoading && <ActivityIndicator size="small" color="#007AFF" />}
       </ThemedView>
 
       <ScrollView
@@ -91,26 +130,31 @@ export default function ChatScreen() {
               message.isUser ? styles.userMessage : styles.aiMessage,
             ]}
           >
-            <ThemedView style={styles.messageContent}>
-              <ThemedText
-                style={[
-                  styles.messageText,
-                  message.isUser
-                    ? styles.userMessageText
-                    : styles.aiMessageText,
-                ]}
-              >
-                {message.text}
-              </ThemedText>
-              <ThemedText style={styles.timestamp}>
-                {message.timestamp.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </ThemedText>
-            </ThemedView>
+            <ThemedText
+              style={[
+                styles.messageText,
+                message.isUser ? styles.userMessageText : styles.aiMessageText,
+              ]}
+            >
+              {message.text}
+            </ThemedText>
+            <ThemedText style={styles.timestamp}>
+              {message.timestamp.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </ThemedText>
           </ThemedView>
         ))}
+
+        {isLoading && (
+          <ThemedView style={[styles.messageContainer, styles.aiMessage]}>
+            <ThemedView style={styles.typingIndicator}>
+              <ActivityIndicator size="small" color="#666" />
+              <ThemedText style={styles.typingText}>Analyzing...</ThemedText>
+            </ThemedView>
+          </ThemedView>
+        )}
       </ScrollView>
 
       <ThemedView style={styles.inputContainer}>
@@ -119,12 +163,13 @@ export default function ChatScreen() {
             style={styles.textInput}
             value={inputText}
             onChangeText={setInputText}
-            placeholder="Enter your message..."
+            placeholder="Ask about your medical document..."
             placeholderTextColor="#999"
             multiline
             maxLength={500}
             onSubmitEditing={handleSendMessage}
             blurOnSubmit={false}
+            returnKeyType="send"
           />
           <TouchableOpacity
             style={[
@@ -134,12 +179,12 @@ export default function ChatScreen() {
                 : styles.sendButtonInactive,
             ]}
             onPress={handleSendMessage}
-            disabled={!inputText.trim()}
+            disabled={!inputText.trim() || isLoading}
           >
             <IconSymbol
               name="paperplane.fill"
               size={20}
-              color={inputText.trim() ? "#FFFFFF" : "#999"}
+              color={inputText.trim() && !isLoading ? "#FFFFFF" : "#999"}
             />
           </TouchableOpacity>
         </ThemedView>
@@ -160,37 +205,43 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === "ios" ? 60 : 20,
     borderBottomWidth: 1,
     borderBottomColor: "#E5E5EA",
-    gap: 8,
+    gap: 12,
+  },
+  headerInfo: {
+    flex: 1,
   },
   headerTitle: {
     fontWeight: "600",
+    fontSize: 16,
+  },
+  headerSubtitle: {
+    fontSize: 12,
+    opacity: 0.6,
+    marginTop: 2,
   },
   messagesContainer: {
     flex: 1,
   },
   messagesContent: {
-    padding: 16,
-    paddingBottom: 20,
+    padding: 20,
+    paddingBottom: 30,
   },
   messageContainer: {
-    marginBottom: 16,
-    maxWidth: "85%",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    marginHorizontal: -20,
   },
   userMessage: {
-    alignSelf: "flex-end",
+    backgroundColor: "#F0F8FF",
   },
   aiMessage: {
-    alignSelf: "flex-start",
-  },
-  messageContent: {
-    padding: 12,
-    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
   },
   userMessageText: {
-    color: "#FFFFFF",
+    color: "#1D1D1F",
   },
   aiMessageText: {
-    color: "#000000",
+    color: "#1D1D1F",
   },
   messageText: {
     fontSize: 16,
@@ -202,32 +253,36 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   inputContainer: {
-    padding: 16,
+    padding: 20,
+    paddingBottom: Platform.OS === "ios" ? 34 : 20,
     borderTopWidth: 1,
     borderTopColor: "#E5E5EA",
+    backgroundColor: "#FFFFFF",
   },
   inputWrapper: {
     flexDirection: "row",
     alignItems: "flex-end",
-    backgroundColor: "#F2F2F7",
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    gap: 8,
+    backgroundColor: "#F8F9FA",
+    borderRadius: 25,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: "#E5E5EA",
   },
   textInput: {
     flex: 1,
     fontSize: 16,
-    lineHeight: 20,
-    maxHeight: 100,
-    minHeight: 40,
-    paddingVertical: 8,
+    lineHeight: 22,
+    maxHeight: 120,
+    minHeight: 44,
+    paddingVertical: 10,
     color: "#000",
   },
   sendButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -236,5 +291,15 @@ const styles = StyleSheet.create({
   },
   sendButtonInactive: {
     backgroundColor: "#E5E5EA",
+  },
+  typingIndicator: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  typingText: {
+    fontSize: 14,
+    opacity: 0.6,
+    fontStyle: "italic",
   },
 });

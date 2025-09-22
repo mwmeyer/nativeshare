@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
+import { useRouter } from "expo-router";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -15,6 +16,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 
 export default function HomeScreen() {
   const [selectedPDF, setSelectedPDF] = React.useState<string | null>(null);
+  const router = useRouter();
 
   // Sample PDFs for demo purposes
   const samplePDFs = [
@@ -33,10 +35,11 @@ export default function HomeScreen() {
       Alert.alert("No PDF", "Please select a PDF first");
       return;
     }
-    Alert.alert(
-      "Chat In-App",
-      `Starting chat with ${selectedPDF}...\n\nThis would open your in-app chat interface with the PDF content.`,
-    );
+    // Navigate to the explore tab for in-app chat
+    router.push({
+      pathname: "/(tabs)/explore",
+      params: { selectedPDF },
+    });
   };
 
   const handleShareToAI = async () => {
@@ -147,19 +150,17 @@ export default function HomeScreen() {
                 style={styles.chatButton}
                 onPress={handleChatInApp}
               >
-                <IconSymbol name="bubble.left.fill" size={20} color="white" />
-                <ThemedText style={styles.buttonText}>Chat In-App</ThemedText>
+                <ThemedText style={styles.buttonText}>
+                  Analyze The File
+                </ThemedText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.shareButton}
                 onPress={handleShareToAI}
               >
-                <IconSymbol
-                  name="square.and.arrow.up.fill"
-                  size={20}
-                  color="white"
-                />
-                <ThemedText style={styles.buttonText}>Share to AI</ThemedText>
+                <ThemedText style={styles.buttonText}>
+                  Share The File
+                </ThemedText>
               </TouchableOpacity>
             </ThemedView>
           </ThemedView>

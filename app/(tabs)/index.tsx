@@ -1,31 +1,49 @@
 import React from "react";
-import { Image } from "expo-image";
-import { Platform, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  ScrollView,
+} from "react-native";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
 
-import { HelloWave } from "@/components/hello-wave";
-import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Link } from "expo-router";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 
 export default function HomeScreen() {
   const [selectedPDF, setSelectedPDF] = React.useState<string | null>(null);
 
   // Sample PDFs for demo purposes
   const samplePDFs = [
-    "Research_Paper_2024.pdf",
-    "Business_Report.pdf",
-    "User_Manual.pdf",
-    "Financial_Statement.pdf",
+    {
+      name: "Research_Paper_2024.pdf",
+      size: "2.4 MB",
+      pages: 24,
+      type: "research",
+    },
+    {
+      name: "Business_Report.pdf",
+      size: "1.8 MB",
+      pages: 18,
+      type: "business",
+    },
+    { name: "User_Manual.pdf", size: "3.2 MB", pages: 42, type: "manual" },
+    {
+      name: "Financial_Statement.pdf",
+      size: "892 KB",
+      pages: 8,
+      type: "finance",
+    },
   ];
 
-  const handleSelectSamplePDF = (pdfName: string) => {
-    setSelectedPDF(pdfName);
+  const handleSelectSamplePDF = (pdf: any) => {
+    setSelectedPDF(pdf.name);
     Alert.alert(
       "PDF Selected!",
-      `${pdfName} is ready for chatting or sharing to AI assistants.`,
+      `${pdf.name} (${pdf.size}) is ready for chatting or sharing to AI assistants.`,
     );
   };
 
@@ -91,136 +109,211 @@ export default function HomeScreen() {
     }
   };
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Chat with PDF</ThemedText>
+    <ThemedView style={styles.container}>
+      <ThemedView style={styles.header}>
+        <ThemedText type="title" style={styles.headerTitle}>
+          My Documents
+        </ThemedText>
+        <ThemedText style={styles.headerSubtitle}>
+          Select a PDF to analyze
+        </ThemedText>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Select Your PDF</ThemedText>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <ThemedView style={styles.pdfGrid}>
           {samplePDFs.map((pdf, index) => (
             <TouchableOpacity
               key={index}
               style={[
                 styles.pdfItem,
-                selectedPDF === pdf && styles.pdfItemSelected,
+                selectedPDF === pdf.name && styles.pdfItemSelected,
               ]}
               onPress={() => handleSelectSamplePDF(pdf)}
             >
-              <ThemedText
-                style={[
-                  styles.pdfText,
-                  selectedPDF === pdf && styles.pdfTextSelected,
-                ]}
-              >
-                📄 {pdf}
-              </ThemedText>
+              <ThemedView style={styles.pdfItemContent}>
+                <ThemedView style={styles.pdfIcon}>
+                  <IconSymbol name="doc.text.fill" size={24} color="#FF3B30" />
+                </ThemedView>
+                <ThemedView style={styles.pdfInfo}>
+                  <ThemedText
+                    style={[
+                      styles.pdfName,
+                      selectedPDF === pdf.name && styles.pdfNameSelected,
+                    ]}
+                  >
+                    {pdf.name}
+                  </ThemedText>
+                  <ThemedText style={styles.pdfDetails}>
+                    {pdf.size} • {pdf.pages} pages
+                  </ThemedText>
+                </ThemedView>
+                {selectedPDF === pdf.name && (
+                  <IconSymbol
+                    name="checkmark.circle.fill"
+                    size={20}
+                    color="#007AFF"
+                  />
+                )}
+              </ThemedView>
             </TouchableOpacity>
           ))}
         </ThemedView>
+
         {selectedPDF && (
-          <ThemedText style={styles.selectedFile}>
-            ✅ Selected: {selectedPDF}
-          </ThemedText>
-        )}
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Choose AI Option</ThemedText>
-        <ThemedView style={styles.optionsContainer}>
-          <TouchableOpacity style={styles.chatButton} onPress={handleChatInApp}>
-            <ThemedText style={styles.buttonText}>💬 Chat In-App</ThemedText>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.shareButton}
-            onPress={handleShareToAI}
-          >
-            <ThemedText style={styles.buttonText}>
-              🤖 Share to AI Assistant
+          <ThemedView style={styles.actionsContainer}>
+            <ThemedText style={styles.actionsTitle}>
+              What would you like to do?
             </ThemedText>
-          </TouchableOpacity>
-        </ThemedView>
-      </ThemedView>
-    </ParallaxScrollView>
+            <ThemedView style={styles.optionsContainer}>
+              <TouchableOpacity
+                style={styles.chatButton}
+                onPress={handleChatInApp}
+              >
+                <IconSymbol name="bubble.left.fill" size={20} color="white" />
+                <ThemedText style={styles.buttonText}>Chat In-App</ThemedText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.shareButton}
+                onPress={handleShareToAI}
+              >
+                <IconSymbol
+                  name="square.and.arrow.up.fill"
+                  size={20}
+                  color="white"
+                />
+                <ThemedText style={styles.buttonText}>Share to AI</ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+          </ThemedView>
+        )}
+      </ScrollView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    alignItems: "center",
-    gap: 4,
-    marginBottom: 16,
+  container: {
+    flex: 1,
   },
-
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    paddingBottom: 20,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: "absolute",
+  headerTitle: {
+    fontSize: 32,
+    fontWeight: "700",
+    marginBottom: 4,
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    opacity: 0.7,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
   },
   pdfGrid: {
-    gap: 8,
-    marginVertical: 8,
+    gap: 12,
   },
   pdfItem: {
-    backgroundColor: "#F2F2F7",
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: "#F8F9FA",
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 2,
     borderColor: "transparent",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   pdfItemSelected: {
-    backgroundColor: "#E3F2FD",
+    backgroundColor: "#F0F8FF",
     borderColor: "#007AFF",
+    shadowColor: "#007AFF",
+    shadowOpacity: 0.2,
   },
-  pdfText: {
-    fontSize: 14,
-    fontWeight: "500",
+  pdfItemContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
-  pdfTextSelected: {
-    color: "#007AFF",
+  pdfIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: "#FFF",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  pdfInfo: {
+    flex: 1,
+  },
+  pdfName: {
+    fontSize: 16,
     fontWeight: "600",
+    marginBottom: 4,
+  },
+  pdfNameSelected: {
+    color: "#007AFF",
+  },
+  pdfDetails: {
+    fontSize: 13,
+    opacity: 0.6,
+  },
+  actionsContainer: {
+    marginTop: 24,
+    marginBottom: 32,
+  },
+  actionsTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 16,
+    textAlign: "center",
   },
   optionsContainer: {
     flexDirection: "row",
     gap: 12,
-    marginVertical: 8,
   },
   chatButton: {
     backgroundColor: "#007AFF",
-    padding: 16,
-    borderRadius: 8,
+    padding: 18,
+    borderRadius: 16,
     alignItems: "center",
+    justifyContent: "center",
     flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    shadowColor: "#007AFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   shareButton: {
     backgroundColor: "#FF9500",
-    padding: 16,
-    borderRadius: 8,
+    padding: 18,
+    borderRadius: 16,
     alignItems: "center",
+    justifyContent: "center",
     flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    shadowColor: "#FF9500",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonText: {
     color: "white",
     fontSize: 16,
     fontWeight: "600",
-  },
-  selectedFile: {
-    fontSize: 14,
-    fontStyle: "italic",
-    opacity: 0.8,
-    textAlign: "center",
   },
 });

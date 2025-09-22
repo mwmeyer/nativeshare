@@ -1,112 +1,241 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from "react";
+import {
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  KeyboardAvoidingView,
+} from "react-native";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+interface Message {
+  id: string;
+  text: string;
+  isUser: boolean;
+  timestamp: Date;
+}
 
-export default function TabTwoScreen() {
+export default function ChatScreen() {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "1",
+      text: "Hi! I'm ready to help you chat with your PDF documents. Upload a PDF from the main tab and I'll answer any questions about its content.",
+      isUser: false,
+      timestamp: new Date(),
+    },
+  ]);
+  const [inputText, setInputText] = useState("");
+
+  const handleSendMessage = () => {
+    if (inputText.trim() === "") return;
+
+    // Add user message
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      text: inputText.trim(),
+      isUser: true,
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+
+    // Simulate AI response
+    setTimeout(() => {
+      const aiResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        text: getAIResponse(inputText.trim()),
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, aiResponse]);
+    }, 1000);
+
+    setInputText("");
+  };
+
+  const getAIResponse = (userInput: string): string => {
+    const responses = [
+      "I'd be happy to help analyze that PDF document. Could you please select a PDF from the main tab first?",
+      "That's an interesting question about the document. Once you upload a PDF, I can provide detailed insights about its content.",
+      "I can help you understand key points, summarize sections, or answer specific questions about your PDF content.",
+      "For the best experience, please upload your PDF document from the home tab, then I can give you accurate answers based on the actual content.",
+      "I'm designed to work with your PDF documents. Upload one and ask me anything - from summaries to specific details!",
+    ];
+    return responses[Math.floor(Math.random() * responses.length)];
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ThemedView style={styles.header}>
+        <IconSymbol name="document.text" size={24} color="#007AFF" />
+        <ThemedText type="subtitle" style={styles.headerTitle}>
+          PDF Chat Assistant
         </ThemedText>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+
+      <ScrollView
+        style={styles.messagesContainer}
+        contentContainerStyle={styles.messagesContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {messages.map((message) => (
+          <ThemedView
+            key={message.id}
+            style={[
+              styles.messageContainer,
+              message.isUser ? styles.userMessage : styles.aiMessage,
+            ]}
+          >
+            <ThemedView style={styles.messageContent}>
+              <ThemedText
+                style={[
+                  styles.messageText,
+                  message.isUser
+                    ? styles.userMessageText
+                    : styles.aiMessageText,
+                ]}
+              >
+                {message.text}
+              </ThemedText>
+              <ThemedText style={styles.timestamp}>
+                {message.timestamp.toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </ThemedText>
+            </ThemedView>
+          </ThemedView>
+        ))}
+      </ScrollView>
+
+      <ThemedView style={styles.inputContainer}>
+        <ThemedView style={styles.inputWrapper}>
+          <TextInput
+            style={styles.textInput}
+            value={inputText}
+            onChangeText={setInputText}
+            placeholder="Ask about your PDF document..."
+            placeholderTextColor="#999"
+            multiline
+            maxLength={500}
+            onSubmitEditing={handleSendMessage}
+            blurOnSubmit={false}
+          />
+          <TouchableOpacity
+            style={[
+              styles.sendButton,
+              inputText.trim()
+                ? styles.sendButtonActive
+                : styles.sendButtonInactive,
+            ]}
+            onPress={handleSendMessage}
+            disabled={!inputText.trim()}
+          >
+            <IconSymbol
+              name="paperplane.fill"
+              size={20}
+              color={inputText.trim() ? "#FFFFFF" : "#999"}
+            />
+          </TouchableOpacity>
+        </ThemedView>
+      </ThemedView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: 'row',
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop: Platform.OS === "ios" ? 60 : 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E5EA",
     gap: 8,
+  },
+  headerTitle: {
+    fontWeight: "600",
+  },
+  messagesContainer: {
+    flex: 1,
+  },
+  messagesContent: {
+    padding: 16,
+    paddingBottom: 20,
+  },
+  messageContainer: {
+    marginBottom: 16,
+    maxWidth: "85%",
+  },
+  userMessage: {
+    alignSelf: "flex-end",
+  },
+  aiMessage: {
+    alignSelf: "flex-start",
+  },
+  messageContent: {
+    padding: 12,
+    borderRadius: 18,
+  },
+  userMessageText: {
+    color: "#FFFFFF",
+  },
+  aiMessageText: {
+    color: "#000000",
+  },
+  messageText: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  timestamp: {
+    fontSize: 11,
+    opacity: 0.6,
+    marginTop: 4,
+  },
+  inputContainer: {
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E5EA",
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    backgroundColor: "#F2F2F7",
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  textInput: {
+    flex: 1,
+    fontSize: 16,
+    lineHeight: 20,
+    maxHeight: 100,
+    minHeight: 40,
+    paddingVertical: 8,
+    color: "#000",
+  },
+  sendButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sendButtonActive: {
+    backgroundColor: "#007AFF",
+  },
+  sendButtonInactive: {
+    backgroundColor: "#E5E5EA",
   },
 });

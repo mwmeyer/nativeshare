@@ -18,33 +18,14 @@ export default function HomeScreen() {
 
   // Sample PDFs for demo purposes
   const samplePDFs = [
-    {
-      name: "Research_Paper_2024.pdf",
-      size: "2.4 MB",
-      pages: 24,
-      type: "research",
-    },
-    {
-      name: "Business_Report.pdf",
-      size: "1.8 MB",
-      pages: 18,
-      type: "business",
-    },
-    { name: "User_Manual.pdf", size: "3.2 MB", pages: 42, type: "manual" },
-    {
-      name: "Financial_Statement.pdf",
-      size: "892 KB",
-      pages: 8,
-      type: "finance",
-    },
+    "Blood_Test_Results.pdf",
+    "MRI_Scan_Report.pdf",
+    "Cardiology_Assessment.pdf",
+    "Prescription_History.pdf",
   ];
 
-  const handleSelectSamplePDF = (pdf: any) => {
-    setSelectedPDF(pdf.name);
-    Alert.alert(
-      "PDF Selected!",
-      `${pdf.name} (${pdf.size}) is ready for chatting or sharing to AI assistants.`,
-    );
+  const handleSelectSamplePDF = (pdf: string) => {
+    setSelectedPDF(pdf);
   };
 
   const handleChatInApp = () => {
@@ -112,10 +93,10 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <ThemedView style={styles.header}>
         <ThemedText type="title" style={styles.headerTitle}>
-          My Documents
+          NativeShare
         </ThemedText>
         <ThemedText style={styles.headerSubtitle}>
-          Select a PDF to analyze
+          An example React Native UI for sharing files
         </ThemedText>
       </ThemedView>
 
@@ -126,7 +107,7 @@ export default function HomeScreen() {
               key={index}
               style={[
                 styles.pdfItem,
-                selectedPDF === pdf.name && styles.pdfItemSelected,
+                selectedPDF === pdf && styles.pdfItemSelected,
               ]}
               onPress={() => handleSelectSamplePDF(pdf)}
             >
@@ -138,16 +119,13 @@ export default function HomeScreen() {
                   <ThemedText
                     style={[
                       styles.pdfName,
-                      selectedPDF === pdf.name && styles.pdfNameSelected,
+                      selectedPDF === pdf && styles.pdfNameSelected,
                     ]}
                   >
-                    {pdf.name}
-                  </ThemedText>
-                  <ThemedText style={styles.pdfDetails}>
-                    {pdf.size} • {pdf.pages} pages
+                    {pdf}
                   </ThemedText>
                 </ThemedView>
-                {selectedPDF === pdf.name && (
+                {selectedPDF === pdf && (
                   <IconSymbol
                     name="checkmark.circle.fill"
                     size={20}

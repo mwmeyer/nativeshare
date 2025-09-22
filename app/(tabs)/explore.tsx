@@ -73,9 +73,8 @@ export default function ChatScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ThemedView style={styles.header}>
-        <IconSymbol name="document.text" size={24} color="#007AFF" />
         <ThemedText type="subtitle" style={styles.headerTitle}>
-          PDF Chat Assistant
+          NativeChat
         </ThemedText>
       </ThemedView>
 
@@ -120,7 +119,7 @@ export default function ChatScreen() {
             style={styles.textInput}
             value={inputText}
             onChangeText={setInputText}
-            placeholder="Ask about your PDF document..."
+            placeholder="Enter your message..."
             placeholderTextColor="#999"
             multiline
             maxLength={500}

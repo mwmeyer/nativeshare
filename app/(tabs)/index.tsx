@@ -20,10 +20,10 @@ export default function HomeScreen() {
 
   // Sample PDFs for demo purposes
   const samplePDFs = [
-    "Blood_Test_Results.pdf",
-    "MRI_Scan_Report.pdf",
-    "Cardiology_Assessment.pdf",
-    "Prescription_History.pdf",
+    "My_Report.pdf",
+    "Marketing_Strategy.pdf",
+    "Financial_Statement.pdf",
+    "Etcetera.pdf",
   ];
 
   const handleSelectSamplePDF = (pdf: string) => {

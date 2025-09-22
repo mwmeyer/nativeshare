@@ -33,7 +33,7 @@ export default function ChatScreen() {
       setTimeout(() => {
         const welcomeMessage: Message = {
           id: "1",
-          text: `I've loaded "${selectedPDF}" and analyzed its content. I can help you understand your medical document. What would you like to know?`,
+          text: `I've loaded "${selectedPDF}" and analyzed its content. I can help you understand your document. What would you like to know?`,
           isUser: false,
           timestamp: new Date(),
         };
@@ -44,7 +44,7 @@ export default function ChatScreen() {
       // Default message when no PDF is loaded
       const defaultMessage: Message = {
         id: "1",
-        text: "Hi! I'm ready to help you chat with your medical documents. Select a PDF from the home tab and I'll analyze its content for you.",
+        text: "Hi! I'm ready to help you chat with your documents. Select a PDF from the home tab and I'll analyze its content for you.",
         isUser: false,
         timestamp: new Date(),
       };
@@ -81,21 +81,21 @@ export default function ChatScreen() {
   };
 
   const getAIResponse = (userInput: string): string => {
-    const medicalResponses = [
-      "Based on your medical document, I can see several key findings. Let me break down the important information for you.",
-      "This appears to show normal ranges for most parameters. I'd be happy to explain what specific values mean for your health.",
-      "I notice some values that might need attention. Would you like me to explain what these results typically indicate?",
-      "Your medical document contains important information about your health status. I can help interpret these findings in simple terms.",
-      "From what I can see in this report, there are several areas we should discuss. What specific aspect would you like me to explain?",
-      "These test results show your current health markers. I can help you understand what each section means and any follow-up that might be needed.",
+    const generalResponses = [
+      "Based on your document, I can see several key points. Let me break down the important information for you.",
+      "This document contains valuable insights. I'd be happy to explain specific sections or concepts in more detail.",
+      "I notice some important details that might interest you. Would you like me to elaborate on any particular aspect?",
+      "Your document contains significant information. I can help interpret these details and explain them in simple terms.",
+      "From what I can see in this document, there are several areas we should discuss. What specific aspect would you like me to explain?",
+      "This document shows important data and findings. I can help you understand what each section means and highlight key takeaways.",
     ];
 
     if (!selectedPDF) {
-      return "Please select a medical document from the home tab first, and I'll help you understand its contents.";
+      return "Please select a document from the home tab first, and I'll help you understand its contents.";
     }
 
-    return medicalResponses[
-      Math.floor(Math.random() * medicalResponses.length)
+    return generalResponses[
+      Math.floor(Math.random() * generalResponses.length)
     ];
   };
 
@@ -108,7 +108,7 @@ export default function ChatScreen() {
         <IconSymbol name="doc.text.fill" size={24} color="#007AFF" />
         <ThemedView style={styles.headerInfo}>
           <ThemedText type="subtitle" style={styles.headerTitle}>
-            Medical Assistant
+            Document Assistant
           </ThemedText>
           {selectedPDF && (
             <ThemedText style={styles.headerSubtitle}>{selectedPDF}</ThemedText>
@@ -163,7 +163,7 @@ export default function ChatScreen() {
             style={styles.textInput}
             value={inputText}
             onChangeText={setInputText}
-            placeholder="Ask about your medical document..."
+            placeholder="Ask about your document..."
             placeholderTextColor="#999"
             multiline
             maxLength={500}
